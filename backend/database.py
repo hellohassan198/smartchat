@@ -32,10 +32,11 @@ def _engine_url_and_connect_args(database_url: str):
 
     connect_args = {}
     if wants_ssl and host not in ("127.0.0.1", "localhost"):
+        # Aiven uses a custom CA chain; default verify fails on Render
+        # ("self-signed certificate in certificate chain").
         ctx = ssl.create_default_context()
-        # Aiven works with default CA store; if verify fails on some hosts:
-        # ctx.check_hostname = False
-        # ctx.verify_mode = ssl.CERT_NONE
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
         connect_args["ssl"] = ctx
 
     return clean_url, connect_args
