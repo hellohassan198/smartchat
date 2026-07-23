@@ -1,7 +1,10 @@
+import os
 import ssl
-from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode
+from urllib.parse import urlparse
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
+from sqlalchemy.engine.url import make_url
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from config import get_settings
@@ -9,40 +12,59 @@ from config import get_settings
 settings = get_settings()
 
 
-def _engine_url_and_connect_args(database_url: str):
-    """
-    Aiven / cloud MySQL need SSL. PyMySQL breaks on ?ssl=true (bool),
-    so strip ssl query flags and pass a real SSLContext instead.
-    Local MySQL (127.0.0.1 / localhost) stays without SSL.
-    """
-    parsed = urlparse(database_url)
-    host = (parsed.hostname or "").lower()
-    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
-
-    wants_ssl = any(
-        k.lower().startswith("ssl") for k in query
-    ) or host not in ("", "127.0.0.1", "localhost")
-
-    # Remove ssl-* query keys that confuse PyMySQL
-    clean_query = {
-        k: v for k, v in query.items()
-        if not k.lower().startswith("ssl")
-    }
-    clean_url = urlunparse(parsed._replace(query=urlencode(clean_query)))
-
+def _ssl_connect_args(host: str) -> dict:
     connect_args = {"connect_timeout": 15}
-    if wants_ssl and host not in ("127.0.0.1", "localhost"):
-        # Aiven uses a custom CA chain; default verify fails on Render
-        # ("self-signed certificate in certificate chain").
+    h = (host or "").lower()
+    if h and h not in ("127.0.0.1", "localhost"):
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
         connect_args["ssl"] = ctx
+    return connect_args
 
-    return clean_url, connect_args
+
+def _build_url() -> URL:
+    """
+    Prefer separate DB_* env vars (avoids URL password parsing bugs
+    with characters like '-' in Aiven passwords).
+    Fallback: DATABASE_URL.
+    """
+    host = (os.getenv("DB_HOST") or "").strip()
+    password = os.getenv("DB_PASSWORD")  # keep exact; only strip ends
+    if password is not None:
+        password = password.strip()
+
+    if host and password:
+        port_raw = (os.getenv("DB_PORT") or "28988").strip()
+        return URL.create(
+            drivername="mysql+pymysql",
+            username=(os.getenv("DB_USER") or "avnadmin").strip(),
+            password=password,
+            host=host,
+            port=int(port_raw),
+            database=(os.getenv("DB_NAME") or "defaultdb").strip(),
+        )
+
+    raw = (settings.DATABASE_URL or "").strip()
+    if not raw:
+        raise RuntimeError(
+            "Set DB_HOST + DB_PASSWORD (recommended) or DATABASE_URL"
+        )
+
+    # make_url decodes percent-encoding correctly; drop ssl query flags
+    u = make_url(raw)
+    return URL.create(
+        drivername=u.drivername,
+        username=u.username,
+        password=u.password,
+        host=u.host,
+        port=u.port,
+        database=u.database,
+    )
 
 
-_db_url, _connect_args = _engine_url_and_connect_args(settings.DATABASE_URL)
+_db_url = _build_url()
+_connect_args = _ssl_connect_args(_db_url.host or "")
 
 engine = create_engine(
     _db_url,
@@ -53,11 +75,17 @@ engine = create_engine(
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
 Base = declarative_base()
 
-# Never print full URL (contains password)
-print("DATABASE host =", urlparse(settings.DATABASE_URL).hostname)
+print(
+    "DATABASE host =",
+    _db_url.host,
+    "user =",
+    _db_url.username,
+    "db =",
+    _db_url.database,
+)
+
 
 def get_db():
     db = SessionLocal()
