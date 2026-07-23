@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UniBot — University Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e2d45;
+  --accent: #4f8ef7;
+  --accent2: #7c3aed;
+  --gold: #f59e0b;
+  --text: #e8edf5;
+  --muted: #6b7fa3;
+  --success: #10b981;
+  --danger: #ef4444;
+  --grad: linear-gradient(135deg, #4f8ef7 0%, #7c3aed 100%);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  width: 300px;
+  min-width: 300px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, #0d1529 0%, #111827 100%);
+}
+
+.uni-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.uni-icon {
+  width: 44px; height: 44px;
+  background: var(--grad);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+
+.uni-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.uni-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; }
+
+.sidebar-tabs {
+  display: flex;
+  padding: 12px 16px 0;
+  gap: 4px;
+}
+
+.tab-btn {
+  flex: 1; padding: 8px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: var(--surface2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.tab-btn.active { border-color: var(--accent); color: var(--accent); }
+
+.tab-content { display: none; flex: 1; overflow-y: auto; padding: 16px; }
+.tab-content.active { display: flex; flex-direction: column; gap: 12px; }
+
+/* Quick actions */
+.quick-label { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+
+.quick-btn {
+  width: 100%; padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  text-align: left; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.quick-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.07); }
+.quick-btn .icon { font-size: 15px; }
+
+/* Lead form */
+.lead-form { display: flex; flex-direction: column; gap: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 11px; color: var(--muted); font-weight: 500; }
+.form-group input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  transition: border 0.2s;
+}
+.form-group input:focus { outline: none; border-color: var(--accent); }
+.form-group input::placeholder { color: var(--muted); }
+
+.save-btn {
+  padding: 10px;
+  background: var(--grad);
+  border: none; border-radius: 8px;
+  color: #fff; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity 0.2s;
+  margin-top: 4px;
+}
+.save-btn:hover { opacity: 0.85; }
+
+.lead-saved { font-size: 12px; color: var(--success); text-align: center; padding: 6px; display: none; }
+
+/* Scholarship Calculator */
+.calc-section { display: flex; flex-direction: column; gap: 12px; }
+.calc-title { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.slider-group { display: flex; flex-direction: column; gap: 6px; }
+.slider-group label { font-size: 11px; color: var(--muted); }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row input[type=range] {
+  flex: 1; accent-color: var(--accent);
+  height: 4px; cursor: pointer;
+}
+.slider-val {
+  font-size: 13px; font-weight: 600;
+  color: var(--accent); min-width: 40px; text-align: right;
+}
+
+.grade-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; width: 100%; cursor: pointer;
+}
+.grade-select:focus { outline: none; border-color: var(--accent); }
+
+.calc-result {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: none;
+}
+.calc-result.show { display: block; }
+
+.result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.result-row:last-child { margin-bottom: 0; }
+.result-label { font-size: 11px; color: var(--muted); }
+.result-val { font-size: 13px; font-weight: 600; color: var(--text); }
+.result-val.highlight { color: var(--gold); }
+.result-val.green { color: var(--success); }
+.scholarship-bar-wrap { margin: 10px 0 4px; }
+.scholarship-bar-bg { background: var(--border); border-radius: 99px; height: 6px; overflow: hidden; }
+.scholarship-bar-fill { height: 100%; border-radius: 99px; background: var(--grad); transition: width 0.5s ease; }
+
+.calc-btn {
+  padding: 10px;
+  background: linear-gradient(135deg, var(--gold) 0%, #f97316 100%);
+  border: none; border-radius: 8px;
+  color: #fff; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.calc-btn:hover { opacity: 0.85; }
+
+/* ── Main Chat Area ── */
+#chat-area {
+  flex: 1; display: flex; flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.chat-topbar {
+  padding: 16px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.bot-avatar {
+  width: 36px; height: 36px;
+  background: var(--grad);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.bot-info h2 { font-size: 15px; font-weight: 600; }
+.bot-info p { font-size: 11px; color: var(--muted); }
+.status-dot {
+  width: 8px; height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+  margin-left: auto;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+#messages {
+  flex: 1; overflow-y: auto;
+  padding: 24px;
+  display: flex; flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+
+#messages::-webkit-scrollbar { width: 4px; }
+#messages::-webkit-scrollbar-track { background: transparent; }
+#messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.msg-wrap { display: flex; gap: 10px; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-wrap.user { flex-direction: row-reverse; }
+
+.msg-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+  margin-top: 2px;
+}
+.msg-wrap.bot .msg-avatar { background: var(--grad); }
+.msg-wrap.user .msg-avatar { background: var(--surface2); border: 1px solid var(--border); }
+
+.bubble {
+  max-width: 72%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  position: relative;
+}
+.msg-wrap.bot .bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-top-left-radius: 4px;
+}
+.msg-wrap.user .bubble {
+  background: var(--grad);
+  color: #fff;
+  border-top-right-radius: 4px;
+}
+
+.typing-dots {
+  display: flex; gap: 4px; align-items: center; padding: 4px 0;
+}
+.typing-dots span {
+  width: 6px; height: 6px;
+  background: var(--muted);
+  border-radius: 50%;
+  animation: dot 1.4s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* Input Area */
+.input-bar {
+  padding: 16px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+
+#user-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  resize: none; outline: none;
+  max-height: 100px;
+  transition: border 0.2s;
+}
+#user-input:focus { border-color: var(--accent); }
+#user-input::placeholder { color: var(--muted); }
+
+.mic-btn, .send-btn {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.mic-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.mic-btn:hover { border-color: var(--accent); color: var(--accent); }
+.mic-btn.recording {
+  background: rgba(239,68,68,0.15);
+  border-color: var(--danger);
+  color: var(--danger);
+  animation: micPulse 1s infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+}
+.send-btn {
+  background: var(--grad);
+  color: #fff;
+}
+.send-btn:hover { opacity: 0.85; transform: scale(1.05); }
+
+/* Welcome screen */
+.welcome-screen {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; gap: 20px; text-align: center;
+  padding: 40px;
+}
+.welcome-icon { font-size: 60px; }
+.welcome-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700;
+}
+.welcome-sub { color: var(--muted); font-size: 14px; max-width: 380px; line-height: 1.6; }
+
+.suggestion-chips {
+  display: flex; flex-wrap: wrap;
+  gap: 8px; justify-content: center;
+  margin-top: 8px;
+}
+.chip {
+  padding: 8px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 13px; color: var(--text);
+  cursor: pointer; transition: all 0.2s;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.07); }
+
+/* Admin modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100; backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 500px; max-height: 80vh;
+  overflow-y: auto; padding: 28px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.modal h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+}
+.modal-close {
+  margin-left: auto; background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px; color: var(--muted);
+  padding: 4px 10px; cursor: pointer; font-size: 16px;
+}
+.modal-row { display: flex; gap: 10px; align-items: flex-start; }
+.modal-row .form-group { flex: 1; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.btn-outline {
+  padding: 9px 18px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  cursor: pointer; transition: border 0.2s;
+}
+.btn-outline:hover { border-color: var(--accent); }
+
+/* Scrollbar */
+.tab-content::-webkit-scrollbar { width: 3px; }
+.tab-content::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* Responsive */
+@media (max-width: 680px) {
+  #sidebar { display: none; }
+}
+
+/* ── Markdown rendering in bot bubbles ── */
+.md-content { line-height: 1.65; }
+
+.md-h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--text);
+  margin: 10px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.md-h2 {
+  font-size: 14px; font-weight: 700;
+  color: var(--accent);
+  margin: 10px 0 5px;
+  letter-spacing: 0.2px;
+}
+.md-h3 {
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+  margin: 8px 0 4px;
+}
+
+.md-list-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 10px 0 2px;
+  padding: 8px 12px;
+  background: rgba(79,142,247,0.07);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+}
+.md-num {
+  font-size: 11px; font-weight: 800;
+  color: var(--accent);
+  background: rgba(79,142,247,0.18);
+  border-radius: 50%;
+  min-width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.md-item-title {
+  font-weight: 600; font-size: 13.5px;
+  color: var(--text);
+}
+
+.md-item-body {
+  font-size: 13px; color: var(--muted);
+  padding: 2px 0 6px 44px;
+  line-height: 1.55;
+}
+.md-item-body-inline {
+  font-size: 13px; color: var(--text);
+  line-height: 1.55;
+}
+
+.md-bullet-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 2px;
+  padding: 6px 10px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 6px;
+}
+.md-bullet {
+  color: var(--accent);
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.md-content strong { color: var(--text); font-weight: 700; }
+.md-content em { color: var(--gold); font-style: italic; }
+
+/* TTS indicator */
+.tts-indicator {
+  position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  padding: 6px 16px;
+  font-size: 12px; color: var(--accent);
+  display: none; align-items: center; gap: 6px;
+}
+.tts-indicator.show { display: flex; }
+
+/* Admission offer card */
+.admission-card {
+  margin-top: 10px;
+  background: linear-gradient(135deg, rgba(79,142,247,0.12) 0%, rgba(124,58,237,0.12) 100%);
+  border: 1px solid rgba(79,142,247,0.35);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.admission-card-title { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+.admission-card-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.adm-btn {
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  transition: all 0.2s;
+}
+.adm-btn.primary { background: var(--grad); color: #fff; }
+.adm-btn.secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+.adm-btn:hover { opacity: 0.85; transform: scale(1.03); }
+
+/* No-context options card */
+.nocontext-card {
+  margin-top: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.nocontext-chip {
+  padding: 7px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12.5px; color: var(--text);
+  cursor: pointer; transition: all 0.2s; text-align: left;
+  display: flex; align-items: center; gap: 8px;
+}
+.nocontext-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Lead success card in chat */
+.lead-success-card {
+  margin-top: 10px;
+  background: rgba(16,185,129,0.1);
+  border: 1px solid rgba(16,185,129,0.35);
+  border-radius: 14px; padding: 14px 16px;
+  font-size: 13px;
+}
+.lead-success-card .lead-row { display: flex; gap: 8px; margin-bottom: 6px; }
+.lead-success-card .lead-label { font-size: 11px; color: var(--muted); min-width: 60px; }
+.lead-success-card .lead-val { font-size: 13px; color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<div id="sidebar">
+  <div class="sidebar-header">
+    <div class="uni-logo">
+      <div class="uni-icon">🎓</div>
+      <div>
+        <div class="uni-name">UniBot</div>
+        <div class="uni-sub">UNIVERSITY ASSISTANT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-tabs">
+    <button class="tab-btn active" onclick="switchTab('quick')">Quick</button>
+    <button class="tab-btn" onclick="switchTab('lead')">Register</button>
+    <button class="tab-btn" onclick="switchTab('calc')">Scholar</button>
+    <button class="tab-btn" onclick="switchTab('pdf')">📄 PDF</button>
+    <button class="tab-btn" onclick="openAdmin()">⚙️</button>
+  </div>
+
+  <!-- Quick Questions -->
+  <div id="tab-quick" class="tab-content active">
+    <div>
+      <div class="quick-label">Admission</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="quick-btn" onclick="sendQuick('What is the minimum criteria for BS Computer Science?')">
+          <span class="icon">💻</span> BS CS Minimum Criteria
+        </button>
+        <button class="quick-btn" onclick="sendQuick('What are the admission requirements for BS programs?')">
+          <span class="icon">📋</span> Admission Requirements
+        </button>
+        <button class="quick-btn" onclick="sendQuick('What are the application deadlines?')">
+          <span class="icon">📅</span> Application Deadlines
+        </button>
+      </div>
+    </div>
+    <div>
+      <div class="quick-label">Finance</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="quick-btn" onclick="sendQuick('Tell me about the fee structure.')">
+          <span class="icon">💰</span> Fee Structure
+        </button>
+        <button class="quick-btn" onclick="sendQuick('What scholarships are available?')">
+          <span class="icon">🏆</span> Available Scholarships
+        </button>
+        <button class="quick-btn" onclick="sendQuick('Is there a merit scholarship?')">
+          <span class="icon">⭐</span> Merit Scholarship
+        </button>
+      </div>
+    </div>
+    <div>
+      <div class="quick-label">Campus Life</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="quick-btn" onclick="sendQuick('What departments and programs does the university offer?')">
+          <span class="icon">🏛️</span> Departments & Programs
+        </button>
+        <button class="quick-btn" onclick="sendQuick('Tell me about campus facilities.')">
+          <span class="icon">🏫</span> Campus Facilities
+        </button>
+        <button class="quick-btn" onclick="sendQuick('What is student life like?')">
+          <span class="icon">🎯</span> Student Life
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lead Form -->
+  <div id="tab-lead" class="tab-content">
+    <div class="quick-label">Student Registration</div>
+    <p style="font-size:12px;color:var(--muted);line-height:1.5;">Fill in your details and our admissions team will contact you.</p>
+    <div class="lead-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="lead-name" placeholder="Muhammad Ali Khan"/>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" id="lead-phone" placeholder="03001234567"/>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="lead-email" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>FSc / Intermediate %</label>
+        <input type="text" id="lead-fsc" placeholder="e.g. 85%"/>
+      </div>
+      <div class="form-group">
+        <label>Program of Interest</label>
+        <input type="text" id="lead-program" placeholder="BS Computer Science"/>
+      </div>
+      <button class="save-btn" onclick="saveLead()">Submit Registration</button>
+      <div class="lead-saved" id="lead-saved">✅ Registration submitted successfully!</div>
+    </div>
+  </div>
+
+  <!-- Scholarship Calculator -->
+  <div id="tab-calc" class="tab-content">
+    <div class="quick-label">Scholarship Calculator</div>
+    <div class="calc-section">
+      <div class="slider-group">
+        <label>FSc / Intermediate Percentage</label>
+        <div class="slider-row">
+          <input type="range" id="fsc-slider" min="0" max="100" step="0.5" value="75" oninput="updateSlider()"/>
+          <span class="slider-val" id="fsc-val">75%</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Previous Degree Achievement</label>
+        <select class="grade-select" id="degree-grade">
+          <option value="first_division">First Division</option>
+          <option value="distinction">Distinction</option>
+          <option value="gold_medal">Gold Medal</option>
+        </select>
+      </div>
+
+      <button class="calc-btn" onclick="calculateScholarship()">🎯 Calculate Scholarship</button>
+
+      <div class="calc-result" id="calc-result">
+        <div class="scholarship-bar-wrap">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:11px;color:var(--muted)">Scholarship</span>
+            <span style="font-size:13px;font-weight:700;color:var(--gold)" id="res-pct">0%</span>
+          </div>
+          <div class="scholarship-bar-bg">
+            <div class="scholarship-bar-fill" id="res-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Category</span>
+          <span class="result-val highlight" id="res-label">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Annual Fee</span>
+          <span class="result-val" id="res-fee">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Discount</span>
+          <span class="result-val green" id="res-discount">—</span>
+        </div>
+        <div style="border-top:1px solid var(--border);margin:8px 0"></div>
+        <div class="result-row">
+          <span class="result-label" style="font-weight:600;color:var(--text)">You Pay</span>
+          <span class="result-val" style="font-size:16px;color:var(--accent)" id="res-payable">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- PDF Upload Tab -->
+  <div id="tab-pdf" class="tab-content">
+    <div class="quick-label">Upload University PDF</div>
+    <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:4px;">
+      Upload your university prospectus or handbook. The bot will learn from it automatically.
+      <br><strong style="color:var(--accent)">Note:</strong> If the PDF uses embedded fonts, OCR will be used (requires Tesseract + Poppler installed).
+    </p>
+
+    <!-- Drop zone -->
+    <div id="drop-zone"
+      style="border:2px dashed var(--border);border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;transition:all 0.2s;"
+      onclick="document.getElementById('pdf-file-input').click()"
+      ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+      ondragleave="this.style.borderColor='var(--border)'"
+      ondrop="handleDrop(event)">
+      <div style="font-size:32px;margin-bottom:8px;">📄</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Click or drag PDF here</div>
+      <div style="font-size:11px;color:var(--muted)">Max 50 MB • PDF only</div>
+      <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="uploadPdf(this.files[0])"/>
+    </div>
+
+    <!-- Progress panel -->
+    <div id="pdf-progress-panel" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;display:none;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="pdf-filename" style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;"></span>
+        <span id="pdf-status-badge" style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--muted);">uploading</span>
+      </div>
+
+      <!-- Progress bar -->
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span style="font-size:11px;color:var(--muted)" id="pdf-step-label">Uploading…</span>
+          <span style="font-size:11px;color:var(--accent)" id="pdf-pct-label">0%</span>
+        </div>
+        <div style="background:var(--border);border-radius:99px;height:5px;overflow:hidden;">
+          <div id="pdf-bar" style="height:100%;border-radius:99px;background:var(--grad);width:0%;transition:width 0.4s ease;"></div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:flex;gap:12px;">
+        <div style="flex:1;background:var(--surface);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:18px;font-weight:700;color:var(--accent)" id="pdf-chunks-done">0</div>
+          <div style="font-size:10px;color:var(--muted)">Chunks done</div>
+        </div>
+        <div style="flex:1;background:var(--surface);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:18px;font-weight:700;color:var(--text)" id="pdf-chunks-total">—</div>
+          <div style="font-size:10px;color:var(--muted)">Total chunks</div>
+        </div>
+        <div style="flex:1;background:var(--surface);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:13px;font-weight:700;color:var(--gold)" id="pdf-method">—</div>
+          <div style="font-size:10px;color:var(--muted)">Method</div>
+        </div>
+      </div>
+
+      <!-- Error / success msg -->
+      <div id="pdf-msg" style="font-size:12px;display:none;padding:8px 10px;border-radius:8px;"></div>
+    </div>
+
+    <!-- History of uploaded files -->
+    <div id="pdf-history" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+
+<!-- ── Chat Area ── -->
+<div id="chat-area">
+  <div class="chat-topbar">
+    <div class="bot-avatar">🤖</div>
+    <div class="bot-info">
+      <h2>UniBot Assistant</h2>
+      <p>Powered by AI • University Knowledge Base</p>
+    </div>
+    <div class="status-dot"></div>
+  </div>
+
+  <div id="messages">
+    <div class="welcome-screen" id="welcome-screen">
+      <div class="welcome-icon">🎓</div>
+      <div class="welcome-title">Hello! I'm UniBot</div>
+      <p class="welcome-sub">Your intelligent university assistant. Ask me anything about admissions, programs, scholarships, fees, or campus life.</p>
+      <div class="suggestion-chips">
+        <div class="chip" onclick="sendQuick('What is the minimum criteria for BS CS?')">BS CS Criteria</div>
+        <div class="chip" onclick="sendQuick('How do I apply for admission?')">How to Apply</div>
+        <div class="chip" onclick="sendQuick('What scholarships are available?')">Scholarships</div>
+        <div class="chip" onclick="sendQuick('Tell me about the CS department.')">CS Department</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tts-indicator" id="tts-indicator">
+    <span>🔊</span> <span id="tts-text">Speaking...</span>
+  </div>
+
+  <div class="input-bar">
+    <textarea id="user-input" rows="1" placeholder="Ask about admissions, fees, scholarships..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="mic-btn" id="mic-btn" title="Voice input" onclick="toggleMic()">🎙️</button>
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- ── Admin Config Modal ── -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:12px">
+      <h3>⚙️ Admin Configuration</h3>
+      <button class="modal-close" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <div class="quick-label">Scholarship Tiers (FSc %)</div>
+
+    <div id="tier-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+    <div class="quick-label" style="margin-top:8px">Annual Fee</div>
+    <div class="form-group">
+      <label>Annual Fee (PKR)</label>
+      <input type="number" id="admin-fee" class="form-group input" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%"/>
+    </div>
+
+    <div class="quick-label">Previous Degree Bonus (%)</div>
+    <div class="modal-row">
+      <div class="form-group">
+        <label>Gold Medal</label>
+        <input type="number" id="bonus-gold" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%"/>
+      </div>
+      <div class="form-group">
+        <label>Distinction</label>
+        <input type="number" id="bonus-dist" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%"/>
+      </div>
+      <div class="form-group">
+        <label>1st Division</label>
+        <input type="number" id="bonus-first" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%"/>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeAdmin()">Cancel</button>
+      <button class="save-btn" style="padding:9px 20px;margin:0" onclick="saveAdminConfig()">Save Configuration</button>
+    </div>
+    <div id="admin-saved" style="font-size:12px;color:var(--success);text-align:center;display:none">✅ Configuration saved!</div>
+  </div>
+</div>
+
+<script>
+// ── State ──
+const API = '';  // same origin
+let sessionId = 'sess_' + Math.random().toString(36).slice(2);
+let isRecording = false;
+let recognition = null;
+let scholarshipConfig = null;
+let isSpeaking = false;
+let speechSynth = window.speechSynthesis;
+let ttsVoice = null;
+let pendingDegree = null;  // store degree when admission offer shown
+
+// ── Init ──
+async function init() {
+  await loadScholarshipConfig();
+  renderTiers();
+  // Pre-load voices
+  loadVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  addBotMessage("Hello! 👋 Ji, main UniBot hoon — aapki university assistant. Admissions, programs, fees, ya scholarships — kisi bhi cheez ke baare mein poochh saktay hain. How can I help you today? 🎓");
+}
+
+function loadVoices() {
+  const voices = speechSynth.getVoices();
+  // Priority: find a female Urdu or Pakistani English voice, then fallback to any female
+  const preferred = [
+    v => /urdu/i.test(v.lang) && /female|woman/i.test(v.name),
+    v => /pk|ur/i.test(v.lang),
+    v => /female|woman/i.test(v.name) && /en/i.test(v.lang),
+    v => /zira|hazel|samantha|victoria|karen|moira|fiona|susan|kate/i.test(v.name),
+    v => /female|woman/i.test(v.name),
+    v => /en/i.test(v.lang),
+  ];
+  for (const test of preferred) {
+    const match = voices.find(test);
+    if (match) { ttsVoice = match; break; }
+  }
+}
+
+// switchTab replaced by PDF version below
+
+// ── Markdown → HTML formatter ──
+function formatMarkdown(text) {
+  // Escape HTML first (except we need to allow our own tags later)
+  let html = text
+    // Bold: **text** or __text__
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__(.+?)__/g, '<strong>$1</strong>')
+    // Italic: *text* or _text_  (single, not double)
+    .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>')
+    .replace(/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/g, '<em>$1</em>')
+    // Numbered list items: "1. text"
+    .replace(/^(\d+)\.\s+\*\*(.+?)\*\*[:\-]?\s*/gm, (_, n, title) =>
+      `<div class="md-list-item"><span class="md-num">${n}</span><span class="md-item-title">${title}</span></div><div class="md-item-body">`)
+    // Fallback numbered list without bold title
+    .replace(/^(\d+)\.\s+(?!<)/gm, (_, n) =>
+      `<div class="md-list-item"><span class="md-num">${n}</span><span class="md-item-body-inline">`)
+    // Bullet list items: "- text" or "• text"
+    .replace(/^[-•]\s+\*\*(.+?)\*\*[:\-]?\s*/gm, (_, title) =>
+      `<div class="md-bullet-item"><span class="md-bullet">▸</span><span class="md-item-title">${title}</span></div><div class="md-item-body">`)
+    .replace(/^[-•]\s+(?!<)/gm, () =>
+      `<div class="md-bullet-item"><span class="md-bullet">▸</span><span class="md-item-body-inline">`)
+    // Headings: ## heading
+    .replace(/^###\s+(.+)$/gm, '<div class="md-h3">$1</div>')
+    .replace(/^##\s+(.+)$/gm, '<div class="md-h2">$1</div>')
+    .replace(/^#\s+(.+)$/gm, '<div class="md-h1">$1</div>')
+    // Line breaks
+    .replace(/\n/g, '<br>');
+
+  return html;
+}
+
+// ── Chat ──
+function hideWelcome() {
+  const w = document.getElementById('welcome-screen');
+  if (w) w.style.display = 'none';
+}
+
+function addBotMessage(text, extras) {
+  hideWelcome();
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap bot';
+
+  let extraHTML = '';
+
+  if (extras?.no_context) {
+    extraHTML = `
+      <div class="nocontext-card">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:2px">How can I help you?</div>
+        <button class="nocontext-chip" onclick="sendQuick('Tell me about admission requirements')">🎓 Admission Requirements</button>
+        <button class="nocontext-chip" onclick="sendQuick('What BS programs are offered?')">📚 BS Programs Offered</button>
+        <button class="nocontext-chip" onclick="sendQuick('What scholarships are available?')">🏆 Scholarships Available</button>
+        <button class="nocontext-chip" onclick="sendQuick('What is the fee structure?')">💰 Fee Structure</button>
+        <button class="nocontext-chip" onclick="sendQuick('Tell me about campus facilities')">🏫 Campus Facilities</button>
+      </div>`;
+  }
+
+  if (extras?.admission_offer) {
+    const deg = extras.admission_offer.degree;
+    pendingDegree = deg;
+    extraHTML = `
+      <div class="admission-card">
+        <div class="admission-card-title">✨ What would you like to do next?</div>
+        <div style="font-size:13px;color:var(--text)">Interested in <strong>${deg}</strong>?</div>
+        <div class="admission-card-btns">
+          <button class="adm-btn primary" onclick="sendQuick('I want to apply for admission to ${deg}')">🎓 Apply for Admission</button>
+          <button class="adm-btn secondary" onclick="sendQuick('Calculate my scholarship for ${deg}')">🧮 Calculate Scholarship</button>
+        </div>
+      </div>`;
+  }
+
+  if (extras?.lead_complete) {
+    const l = extras.lead_complete;
+    // Autofill sidebar form
+    if (l.name)   document.getElementById('lead-name').value   = l.name;
+    if (l.phone)  document.getElementById('lead-phone').value  = l.phone;
+    if (l.email)  document.getElementById('lead-email').value  = l.email;
+    if (l.fsc)    document.getElementById('lead-fsc').value    = l.fsc;
+    if (l.degree) document.getElementById('lead-program').value = l.degree;
+    extraHTML = `
+      <div class="lead-success-card">
+        <div style="color:var(--success);font-weight:700;margin-bottom:10px">✅ Registration Submitted!</div>
+        <div class="lead-row"><span class="lead-label">Name</span><span class="lead-val">${l.name}</span></div>
+        <div class="lead-row"><span class="lead-label">Phone</span><span class="lead-val">${l.phone}</span></div>
+        <div class="lead-row"><span class="lead-label">Email</span><span class="lead-val">${l.email}</span></div>
+        <div class="lead-row"><span class="lead-label">FSc</span><span class="lead-val">${l.fsc}</span></div>
+        <div class="lead-row"><span class="lead-label">Program</span><span class="lead-val">${l.degree}</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px">Our admissions team will contact you soon. Bohat shukriya! 🎓</div>
+      </div>`;
+  }
+
+  wrap.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="bubble md-content">${formatMarkdown(text)}${extraHTML}</div>
+  `;
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+  speakText(text);
+}
+
+function addUserMessage(text) {
+  hideWelcome();
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap user';
+  wrap.innerHTML = `
+    <div class="msg-avatar">👤</div>
+    <div class="bubble">${text}</div>
+  `;
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap bot'; wrap.id = 'typing-indicator';
+  wrap.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>
+  `;
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  document.getElementById('typing-indicator')?.remove();
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('user-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = ''; inp.style.height = 'auto';
+  addUserMessage(msg);
+  addTyping();
+  try {
+    const res = await fetch(`${API}/chat`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({session_id: sessionId, message: msg})
+    });
+    const data = await res.json();
+    removeTyping();
+
+    const extras = {
+      no_context:     data.no_context,
+      admission_offer: data.admission_offer,
+      lead_complete:  data.lead_complete,
+    };
+
+    addBotMessage(data.reply || 'Sorry, main process nahi kar saka.', extras);
+
+    // Sync lead sidebar if captured
+    if (data.lead_captured?.name)  document.getElementById('lead-name').value  = data.lead_captured.name;
+    if (data.lead_captured?.phone) document.getElementById('lead-phone').value  = data.lead_captured.phone;
+    if (data.lead_captured?.email) document.getElementById('lead-email').value  = data.lead_captured.email;
+  } catch(e) {
+    removeTyping();
+    addBotMessage('⚠️ Connection error. Please ensure the server is running.');
+  }
+}
+
+function sendQuick(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+// ── Voice Input ──
+function toggleMic() {
+  if (isRecording) { stopMic(); return; }
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    alert('Your browser does not support voice input. Please use Chrome.'); return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.continuous = false;
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById('user-input').value = transcript;
+    stopMic();
+    sendMessage();
+  };
+  recognition.onerror = () => stopMic();
+  recognition.onend = () => { if (isRecording) stopMic(); };
+  recognition.start();
+  isRecording = true;
+  document.getElementById('mic-btn').classList.add('recording');
+  document.getElementById('mic-btn').textContent = '⏹️';
+}
+
+function stopMic() {
+  isRecording = false;
+  if (recognition) recognition.stop();
+  const btn = document.getElementById('mic-btn');
+  btn.classList.remove('recording');
+  btn.textContent = '🎙️';
+}
+
+// ── TTS — Karachi-style professional female voice ──
+function speakText(text) {
+  if (!speechSynth) return;
+  // Clean HTML tags, emojis, JSON signals
+  let clean = text
+    .replace(/<[^>]+>/g, '')
+    .replace(/\{[^}]+\}/g, '')
+    .replace(/[\u{1F300}-\u{1FFFF}]/gu, '')
+    .replace(/[🎓🤖👋⭐💻📋📅💰🏆🏛️🏫🎯✨]/g,'')
+    .trim()
+    .slice(0, 350);
+  if (!clean) return;
+
+  speechSynth.cancel();
+  const utt = new SpeechSynthesisUtterance(clean);
+
+  // Female voice settings — warm, slightly faster for natural feel
+  if (ttsVoice) utt.voice = ttsVoice;
+  utt.rate   = 1.05;   // slightly faster = more natural Karachi style
+  utt.pitch  = 1.15;   // slightly higher = female, warm
+  utt.volume = 1;
+
+  const ind = document.getElementById('tts-indicator');
+  ind.classList.add('show');
+  document.getElementById('tts-text').textContent = 'Speaking...';
+  utt.onend  = () => ind.classList.remove('show');
+  utt.onerror = () => ind.classList.remove('show');
+  speechSynth.speak(utt);
+}
+
+// ── Lead ──
+async function saveLead() {
+  const payload = {
+    session_id: sessionId,
+    name:   document.getElementById('lead-name').value.trim(),
+    phone:  document.getElementById('lead-phone').value.trim(),
+    email:  document.getElementById('lead-email').value.trim(),
+    fsc:    document.getElementById('lead-fsc').value.trim(),
+    degree: document.getElementById('lead-program').value.trim(),
+  };
+  if (!payload.name && !payload.phone) { alert('Please fill in at least name and phone.'); return; }
+  try {
+    await fetch(`${API}/capture-lead`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const saved = document.getElementById('lead-saved');
+    saved.style.display = 'block';
+    setTimeout(() => saved.style.display = 'none', 4000);
+  } catch(e) { alert('Error saving lead. Is the server running?'); }
+}
+
+// ── Scholarship ──
+function updateSlider() {
+  const val = document.getElementById('fsc-slider').value;
+  document.getElementById('fsc-val').textContent = val + '%';
+}
+
+async function calculateScholarship() {
+  const fsc = parseFloat(document.getElementById('fsc-slider').value);
+  const grade = document.getElementById('degree-grade').value;
+  try {
+    const res = await fetch(`${API}/calculate-scholarship`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({fsc_percentage: fsc, previous_degree_grade: grade})
+    });
+    const d = await res.json();
+    document.getElementById('res-pct').textContent = d.total_scholarship_pct + '%';
+    document.getElementById('res-bar').style.width = d.total_scholarship_pct + '%';
+    document.getElementById('res-label').textContent = d.label;
+    document.getElementById('res-fee').textContent = d.currency + ' ' + d.annual_fee.toLocaleString();
+    document.getElementById('res-discount').textContent = '- ' + d.currency + ' ' + d.discount_amount.toLocaleString();
+    document.getElementById('res-payable').textContent = d.currency + ' ' + d.payable_amount.toLocaleString();
+    document.getElementById('calc-result').classList.add('show');
+  } catch(e) {
+    // Fallback local calc
+    localCalc(fsc, grade);
+  }
+}
+
+function localCalc(fsc, grade) {
+  if (!scholarshipConfig) return;
+  const tiers = scholarshipConfig.fsc_thresholds;
+  let base = 0, label = 'No Scholarship';
+  for (const t of tiers) {
+    if (fsc >= t.min && fsc <= t.max) { base = t.percentage; label = t.label; break; }
+  }
+  const bonus = scholarshipConfig.previous_degree_bonus[grade] || 0;
+  const total = Math.min(base + bonus, 100);
+  const fee = scholarshipConfig.annual_fee;
+  const discount = fee * total / 100;
+  const payable = fee - discount;
+  const cur = scholarshipConfig.currency;
+  document.getElementById('res-pct').textContent = total + '%';
+  document.getElementById('res-bar').style.width = total + '%';
+  document.getElementById('res-label').textContent = label;
+  document.getElementById('res-fee').textContent = cur + ' ' + fee.toLocaleString();
+  document.getElementById('res-discount').textContent = '- ' + cur + ' ' + discount.toLocaleString();
+  document.getElementById('res-payable').textContent = cur + ' ' + payable.toLocaleString();
+  document.getElementById('calc-result').classList.add('show');
+}
+
+// ── Admin ──
+async function loadScholarshipConfig() {
+  try {
+    const res = await fetch(`${API}/scholarship-config`);
+    scholarshipConfig = await res.json();
+  } catch(e) {
+    // Default fallback
+    scholarshipConfig = {
+      fsc_thresholds: [
+        {min:90,max:100,percentage:100,label:"Full Scholarship"},
+        {min:80,max:89.99,percentage:75,label:"75% Scholarship"},
+        {min:70,max:79.99,percentage:50,label:"50% Scholarship"},
+        {min:60,max:69.99,percentage:25,label:"25% Scholarship"},
+        {min:0,max:59.99,percentage:0,label:"No Scholarship"},
+      ],
+      previous_degree_bonus:{gold_medal:10,distinction:5,first_division:0},
+      annual_fee:120000, currency:"PKR"
+    };
+  }
+}
+
+function openAdmin() {
+  if (!scholarshipConfig) return;
+  // Populate fields
+  document.getElementById('admin-fee').value = scholarshipConfig.annual_fee;
+  document.getElementById('bonus-gold').value = scholarshipConfig.previous_degree_bonus.gold_medal;
+  document.getElementById('bonus-dist').value = scholarshipConfig.previous_degree_bonus.distinction;
+  document.getElementById('bonus-first').value = scholarshipConfig.previous_degree_bonus.first_division;
+  renderTierInputs();
+  document.getElementById('admin-modal').classList.add('open');
+}
+
+function closeAdmin() {
+  document.getElementById('admin-modal').classList.remove('open');
+  document.getElementById('admin-saved').style.display = 'none';
+}
+
+function renderTierInputs() {
+  const list = document.getElementById('tier-list');
+  list.innerHTML = '';
+  scholarshipConfig.fsc_thresholds.forEach((t, i) => {
+    list.innerHTML += `
+      <div style="display:flex;gap:8px;align-items:center;background:var(--surface2);padding:10px;border-radius:8px;border:1px solid var(--border);">
+        <span style="font-size:11px;color:var(--muted);min-width:60px">${t.label}</span>
+        <input type="number" value="${t.min}" data-i="${i}" data-field="min" oninput="updateTier(this)" style="width:60px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:12px"/>
+        <span style="color:var(--muted);font-size:11px">–</span>
+        <input type="number" value="${t.max}" data-i="${i}" data-field="max" oninput="updateTier(this)" style="width:70px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:12px"/>
+        <span style="color:var(--muted);font-size:11px">%</span>
+        <input type="number" value="${t.percentage}" data-i="${i}" data-field="percentage" oninput="updateTier(this)" style="width:55px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--accent);font-size:12px"/>
+        <span style="color:var(--muted);font-size:10px">scholarship%</span>
+      </div>
+    `;
+  });
+}
+
+function updateTier(el) {
+  const i = el.dataset.i;
+  const field = el.dataset.field;
+  scholarshipConfig.fsc_thresholds[i][field] = parseFloat(el.value);
+}
+
+function renderTiers() {}
+
+async function saveAdminConfig() {
+  scholarshipConfig.annual_fee = parseFloat(document.getElementById('admin-fee').value);
+  scholarshipConfig.previous_degree_bonus.gold_medal = parseFloat(document.getElementById('bonus-gold').value);
+  scholarshipConfig.previous_degree_bonus.distinction = parseFloat(document.getElementById('bonus-dist').value);
+  scholarshipConfig.previous_degree_bonus.first_division = parseFloat(document.getElementById('bonus-first').value);
+  try {
+    await fetch(`${API}/scholarship-config`, {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(scholarshipConfig)
+    });
+  } catch(e) {}
+  document.getElementById('admin-saved').style.display = 'block';
+  setTimeout(() => { document.getElementById('admin-saved').style.display = 'none'; closeAdmin(); }, 1500);
+}
+
+init();
+
+// ── PDF Upload ──
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').style.borderColor = 'var(--border)';
+  const file = e.dataTransfer.files[0];
+  if (file && file.type === 'application/pdf') uploadPdf(file);
+  else alert('Please drop a PDF file.');
+}
+
+async function uploadPdf(file) {
+  if (!file) return;
+  const panel = document.getElementById('pdf-progress-panel');
+  panel.style.display = 'flex';
+  setProgressUI('uploading', 0, 0, file.name, '—', '');
+
+  const fd = new FormData();
+  fd.append('file', file);
+
+  let jobId;
+  try {
+    const res = await fetch(`${API}/ingest-pdf`, { method: 'POST', body: fd });
+    const data = await res.json();
+    jobId = data.job_id;
+  } catch(e) {
+    showPdfMsg('❌ Upload failed: ' + e.message, 'error'); return;
+  }
+
+  // Add to history
+  addPdfHistory(file.name);
+
+  // Subscribe to SSE progress
+  const es = new EventSource(`${API}/ingest-progress/${jobId}`);
+  es.onmessage = (evt) => {
+    const job = JSON.parse(evt.data);
+    const pct = job.total > 0 ? Math.round((job.done / job.total) * 100) : progressByStatus(job.status);
+    setProgressUI(job.status, pct, job.done, job.filename, job.method, '', job.total);
+
+    if (job.status === 'done') {
+      es.close();
+      setProgressUI('done', 100, job.done, job.filename, job.method, '', job.done);
+      showPdfMsg(`✅ Done! ${job.done} chunks embedded using ${job.method.toUpperCase()}.`, 'success');
+    } else if (job.status === 'error') {
+      es.close();
+      showPdfMsg('❌ ' + (job.errors[0] || 'Unknown error'), 'error');
+    }
+  };
+  es.onerror = () => {
+    // Fallback to polling
+    es.close();
+    pollProgress(jobId, file.name);
+  };
+}
+
+async function pollProgress(jobId, filename) {
+  while (true) {
+    try {
+      const res = await fetch(`${API}/ingest-status/${jobId}`);
+      const job = await res.json();
+      const pct = job.total > 0 ? Math.round((job.done / job.total) * 100) : progressByStatus(job.status);
+      setProgressUI(job.status, pct, job.done, filename, job.method, '', job.total);
+      if (job.status === 'done') {
+        showPdfMsg(`✅ Done! ${job.done} chunks embedded using ${job.method.toUpperCase()}.`, 'success');
+        break;
+      }
+      if (job.status === 'error') {
+        showPdfMsg('❌ ' + (job.errors[0] || 'Unknown error'), 'error'); break;
+      }
+    } catch(e) { break; }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
+
+function progressByStatus(status) {
+  return {uploading:5, extracting:15, chunking:30, embedding:50, done:100}[status] || 10;
+}
+
+function setProgressUI(status, pct, done, filename, method, msg, total) {
+  const labels = {
+    uploading:'Uploading PDF…', extracting:'Extracting text…',
+    chunking:'Chunking pages…', embedding:'Embedding into Pinecone…',
+    done:'Complete!', error:'Error'
+  };
+  const colors = {
+    uploading:'var(--muted)', extracting:'var(--accent)', chunking:'var(--accent)',
+    embedding:'var(--gold)', done:'var(--success)', error:'var(--danger)'
+  };
+  document.getElementById('pdf-filename').textContent = filename || '';
+  document.getElementById('pdf-status-badge').textContent = status;
+  document.getElementById('pdf-status-badge').style.color = colors[status] || 'var(--muted)';
+  document.getElementById('pdf-step-label').textContent = labels[status] || status;
+  document.getElementById('pdf-pct-label').textContent = pct + '%';
+  document.getElementById('pdf-bar').style.width = pct + '%';
+  document.getElementById('pdf-chunks-done').textContent = done;
+  document.getElementById('pdf-chunks-total').textContent = total || '—';
+  document.getElementById('pdf-method').textContent = (method && method !== 'unknown') ? method.toUpperCase() : '—';
+}
+
+function showPdfMsg(text, type) {
+  const el = document.getElementById('pdf-msg');
+  el.style.display = 'block';
+  el.textContent = text;
+  el.style.background = type === 'success' ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)';
+  el.style.color = type === 'success' ? 'var(--success)' : 'var(--danger)';
+  el.style.border = `1px solid ${type === 'success' ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`;
+}
+
+const pdfHistory = [];
+function addPdfHistory(filename) {
+  const hist = document.getElementById('pdf-history');
+  if (!pdfHistory.includes(filename)) {
+    pdfHistory.push(filename);
+    const el = document.createElement('div');
+    el.style = 'font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)';
+    el.innerHTML = `<span>📄</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${filename}</span><span style="color:var(--gold)">⏳</span>`;
+    el.id = 'hist-' + filename;
+    hist.appendChild(el);
+  }
+}
+
+// ── switchTab updated to include pdf ──
+function switchTab(id) {
+  const tabs = ['quick', 'lead', 'calc', 'pdf'];
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  const idx = tabs.indexOf(id);
+  document.querySelectorAll('.tab-btn')[idx]?.classList.add('active');
+  const el = document.getElementById('tab-' + id);
+  if (el) el.classList.add('active');
+}
+
+</script>
+</body>
+</html>

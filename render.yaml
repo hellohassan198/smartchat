@@ -1,0 +1,60 @@
+# SmartChat — Render Blueprint (Backend + General Bot)
+# Dashboard → New → Blueprint → connect this repo
+# Then set secret env vars in each service.
+
+services:
+  # ── Main API (auth, dashboard, scrape, payments, admin) ──
+  - type: web
+    name: smartchat-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false
+      - key: FRONTEND_ORIGINS
+        sync: false
+      # Example: https://your-app.vercel.app
+
+  # ── General bot chat UI (/chat) ──
+  - type: web
+    name: smartchat-bot-general
+    runtime: python
+    rootDir: Models/general/files
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: BOT_ID
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: SMARTCHAT_API
+        sync: false
+      # Example: https://smartchat-api.onrender.com

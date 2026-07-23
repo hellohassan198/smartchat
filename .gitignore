@@ -1,0 +1,31 @@
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+venv/
+backend/.venv/
+backend/venv/
+**/__pycache__/
+*.pyc
+
+# Env / secrets
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Build / local
+dist/
+.DS_Store
+__MACOSX/
+*.log
+.vercel
+
+# Large / local runtime data
+backend/uploads/
+backend/storage/
+backend/smartchat.db
+backend/node_modules/
+*.pptx
+*.exe
+*.zip
+*.pdf
