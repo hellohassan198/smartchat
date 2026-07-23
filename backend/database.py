@@ -36,12 +36,19 @@ def _build_url() -> URL:
 
     if host and password:
         port_raw = (os.getenv("DB_PORT") or "28988").strip()
+        try:
+            port = int(port_raw)
+        except ValueError as exc:
+            raise RuntimeError(
+                f"DB_PORT must be a number like 28988, got {port_raw!r}. "
+                "Check Render env: DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME are not swapped."
+            ) from exc
         return URL.create(
             drivername="mysql+pymysql",
             username=(os.getenv("DB_USER") or "avnadmin").strip(),
             password=password,
             host=host,
-            port=int(port_raw),
+            port=port,
             database=(os.getenv("DB_NAME") or "defaultdb").strip(),
         )
 
