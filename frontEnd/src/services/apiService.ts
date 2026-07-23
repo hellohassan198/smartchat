@@ -55,7 +55,16 @@ export const authAPI = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error("Signup failed");
+    if (!response.ok) {
+      let detail = "Signup failed";
+      try {
+        const err = await response.json();
+        detail = err.detail || detail;
+      } catch {
+        /* ignore */
+      }
+      throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    }
     return response.json();
   },
 
@@ -65,7 +74,16 @@ export const authAPI = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(credentials),
     });
-    if (!response.ok) throw new Error("Login failed");
+    if (!response.ok) {
+      let detail = "Login failed";
+      try {
+        const err = await response.json();
+        detail = err.detail || detail;
+      } catch {
+        /* ignore */
+      }
+      throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    }
     return response.json();
   },
 

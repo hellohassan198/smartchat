@@ -38,24 +38,31 @@ def create_access_token(data: dict, expires_delta: timedelta = None):
 @router.post("/signup", response_model=SubscriberResponse)
 def signup(user: SubscriberCreate, db: Session = Depends(get_db)):
     """Register a new user"""
-    # Check if email already exists
-    existing_user = db.query(Subscriber).filter(Subscriber.email == user.email).first()
-    if existing_user:
-        raise HTTPException(status_code=400, detail="Email already registered")
-    
-    # Hash password and create user
-    hashed_password = get_password_hash(user.password)
-    new_user = Subscriber(
-        name=user.name,
-        email=user.email,
-        password=hashed_password,
-        plan=user.plan,
-        status=user.status
-    )
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    return new_user
+    try:
+        existing_user = db.query(Subscriber).filter(Subscriber.email == user.email).first()
+        if existing_user:
+            raise HTTPException(status_code=400, detail="Email already registered")
+
+        hashed_password = get_password_hash(user.password)
+        new_user = Subscriber(
+            name=user.name,
+            email=user.email,
+            password=hashed_password,
+            plan=user.plan,
+            status=user.status,
+        )
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+        return new_user
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=503,
+            detail=f"Database error — check DATABASE_URL on Render: {exc}",
+        ) from exc
 
 @router.post("/login", response_model=Token)
 def login(credentials: SubscriberLogin, db: Session = Depends(get_db)):
