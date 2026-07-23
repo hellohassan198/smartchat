@@ -8,12 +8,19 @@ from routers import auth, chatbots, payment, admin
 from pinecone_ingest import router as pinecone_router
 from crawlee_ingest import router as crawlee_router
 from crawlee_scrape import router as scrape_router
-    
 
-# Create all tables (safe — won't re-create existing ones)
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="SmartChat API", version="2.0.0")
+
+
+@app.on_event("startup")
+def _create_tables():
+    # Don't crash the whole process if DB is briefly unreachable
+    try:
+        Base.metadata.create_all(bind=engine)
+        print("DB tables ready")
+    except Exception as exc:
+        print("WARNING: create_all failed:", exc)
 
 # ── CORS ───────────────────────────────────────────────────
 # Local defaults + FRONTEND_ORIGINS (comma-separated) for Vercel/production

@@ -30,7 +30,7 @@ def _engine_url_and_connect_args(database_url: str):
     }
     clean_url = urlunparse(parsed._replace(query=urlencode(clean_query)))
 
-    connect_args = {}
+    connect_args = {"connect_timeout": 15}
     if wants_ssl and host not in ("127.0.0.1", "localhost"):
         # Aiven uses a custom CA chain; default verify fails on Render
         # ("self-signed certificate in certificate chain").
@@ -49,6 +49,7 @@ engine = create_engine(
     connect_args=_connect_args,
     pool_pre_ping=True,
     pool_recycle=3600,
+    pool_timeout=20,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
