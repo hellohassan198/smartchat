@@ -34,10 +34,13 @@ _default_origins = [
     "http://127.0.0.1",
     "null",
 ]
-_extra = [o.strip() for o in os.getenv("FRONTEND_ORIGINS", "").split(",") if o.strip()]
+_extra = [o.strip().rstrip("/") for o in os.getenv("FRONTEND_ORIGINS", "").split(",") if o.strip()]
+# Always allow the production Vercel app even if env is missing/mis-typed
+_builtin_prod = ["https://smartchat-mu.vercel.app"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_default_origins + _extra,
+    allow_origins=_default_origins + _extra + _builtin_prod,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
