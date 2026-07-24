@@ -316,12 +316,14 @@ const crawler = new PlaywrightCrawler({
             args: [
                 '--no-sandbox',
                 '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
+                '--disable-gpu',
                 '--disable-blink-features=AutomationControlled',
                 '--disable-infobars',
                 '--window-size=1440,900',
                 '--disable-extensions',
-                '--disable-dev-shm-usage',
-                '--disable-gpu',
+                '--single-process',
+                '--no-zygote',
                 '--lang=en-US,en',
             ],
         },
@@ -1376,14 +1378,22 @@ def _run_scrape_and_ingest(
         return
     existing_np       = os.environ.get("NODE_PATH", "")
     node_path_env     = f"{node_modules_path}{os.pathsep}{existing_np}" if existing_np else node_modules_path
-    # Prefer the real user Playwright cache. Cursor/sandbox may inject a temp
-    # PLAYWRIGHT_BROWSERS_PATH that does not contain the installed browsers.
-    default_browsers = os.path.join(os.path.expanduser("~"), "Library", "Caches", "ms-playwright")
-    if os.name == "nt":
-        default_browsers = os.path.join(os.environ.get("USERPROFILE", ""), "AppData", "Local", "ms-playwright")
-    elif os.name != "posix" or not sys.platform.startswith("darwin"):
-        default_browsers = os.path.join(os.path.expanduser("~"), ".cache", "ms-playwright")
-    browsers_path = default_browsers if os.path.isdir(default_browsers) else os.environ.get("PLAYWRIGHT_BROWSERS_PATH", default_browsers)
+    # Playwright browsers:
+    # - Respect PLAYWRIGHT_BROWSERS_PATH if set (Render should use "0"
+    #   so browsers live under node_modules and survive deploys).
+    # - macOS/Windows: use the normal user cache when present.
+    env_browsers = (os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or "").strip()
+    if env_browsers:
+        browsers_path = env_browsers
+    elif sys.platform.startswith("darwin"):
+        browsers_path = os.path.join(os.path.expanduser("~"), "Library", "Caches", "ms-playwright")
+    elif os.name == "nt":
+        browsers_path = os.path.join(
+            os.environ.get("USERPROFILE", ""), "AppData", "Local", "ms-playwright"
+        )
+    else:
+        # Linux / Render: install+run from node_modules (see render.yaml)
+        browsers_path = "0"
     child_env = {
         **os.environ,
         "NODE_PATH": node_path_env,
