@@ -1364,6 +1364,16 @@ def _run_scrape_and_ingest(
     project_root      = os.path.dirname(os.path.abspath(__file__))
     script_path       = os.path.join(project_root, f"crawlee_{job_id}.mjs")
     node_modules_path = os.path.join(project_root, "node_modules")
+    crawlee_pkg       = os.path.join(node_modules_path, "crawlee")
+    if not os.path.isdir(crawlee_pkg):
+        job["status"] = "error"
+        job["errors"].append(
+            "Crawlee/Node deps missing. On Render set Build Command to: "
+            "pip install -r requirements.txt && npm install && npx playwright install chromium"
+        )
+        job["stage_detail"] = "Missing backend/node_modules (npm install required)"
+        _update_doc_status(doc_id, DocStatus.failed)
+        return
     existing_np       = os.environ.get("NODE_PATH", "")
     node_path_env     = f"{node_modules_path}{os.pathsep}{existing_np}" if existing_np else node_modules_path
     # Prefer the real user Playwright cache. Cursor/sandbox may inject a temp
