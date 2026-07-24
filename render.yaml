@@ -10,7 +10,8 @@ services:
     rootDir: backend
     plan: free
     # PLAYWRIGHT_BROWSERS_PATH=0 keeps Chromium inside node_modules (survives Render deploys)
-    buildCommand: pip install -r requirements.txt && PLAYWRIGHT_BROWSERS_PATH=0 npm install && PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install --with-deps chromium
+    # Do NOT use --with-deps on Render (needs root/su → "Authentication failure")
+    buildCommand: pip install -r requirements.txt && PLAYWRIGHT_BROWSERS_PATH=0 npm install && PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION
